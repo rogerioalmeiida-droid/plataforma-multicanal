@@ -1,6 +1,8 @@
 import { Controller, Get, Inject } from '@nestjs/common';
+import { Public } from '../identity/decorators';
 import { EMAIL_TRANSPORT, type EmailTransport } from '../email/email-transport';
 
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(@Inject(EMAIL_TRANSPORT) private readonly email: EmailTransport) {}

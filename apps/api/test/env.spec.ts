@@ -6,6 +6,7 @@ const base = {
   SMTP_FROM: 'Empresa <mkt@news.empresa.com.br>',
   SMTP_USER: 'u',
   SMTP_PASS: 'p',
+  JWT_ACCESS_SECRET: 'x'.repeat(32),
 };
 
 describe('loadEnv', () => {
@@ -29,6 +30,11 @@ describe('loadEnv', () => {
 
   it('exige usuário e senha juntos', () => {
     expect(() => loadEnv({ ...base, SMTP_PASS: undefined })).toThrow(/SMTP_PASS/);
+  });
+
+  it('exige segredo JWT forte e deixa o cadastro público desligado', () => {
+    expect(() => loadEnv({ ...base, JWT_ACCESS_SECRET: 'curto' })).toThrow(/JWT_ACCESS_SECRET/);
+    expect(loadEnv(base).SIGNUP_ENABLED).toBe(false);
   });
 
   it('falha sem host SMTP', () => {

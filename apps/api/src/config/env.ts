@@ -14,6 +14,14 @@ export const EnvSchema = z
     API_PORT: z.coerce.number().int().positive().default(3001),
     DATABASE_URL: z.string().url(),
     REDIS_URL: z.string().url().default('redis://localhost:6379'),
+    /** Atrás de proxy/load balancer, informe quantos saltos confiar para obter o IP real (auditoria e rate limit). */
+    TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
+
+    JWT_ACCESS_SECRET: z.string().min(32, 'use um segredo aleatório de pelo menos 32 caracteres'),
+    JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(900),
+    REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(30),
+    /** Permite criar novas empresas por POST /auth/signup. Desligado por padrão. */
+    SIGNUP_ENABLED: bool.default('false'),
 
     SMTP_HOST: z.string().min(1),
     SMTP_PORT: z.coerce.number().int().positive().default(587),
