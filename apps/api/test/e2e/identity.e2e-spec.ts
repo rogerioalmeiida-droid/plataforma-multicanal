@@ -149,6 +149,13 @@ describe('Identidade, RBAC, auditoria e isolamento (e2e)', () => {
   });
 
   describe('isolamento e auditoria no banco', () => {
+    it('conecta com um usuário que não ignora o RLS', async () => {
+      const [r] = await db.$queryRawUnsafe<{ bypass: boolean }[]>(
+        'SELECT (rolsuper OR rolbypassrls) AS bypass FROM pg_roles WHERE rolname = current_user',
+      );
+      expect(r.bypass).toBe(false);
+    });
+
     it('cada empresa só vê a própria auditoria', async () => {
       const b = (await login('admin@b.com').expect(200)).body;
       const logsB = await http.get('/audit-logs').set('Authorization', `Bearer ${b.accessToken}`).expect(200);
