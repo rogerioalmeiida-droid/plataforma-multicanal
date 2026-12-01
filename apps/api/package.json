@@ -11,7 +11,8 @@
     "test": "jest",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
-    "test:e2e": "prisma migrate deploy && jest --config jest.e2e.config.js --runInBand"
+    "test:e2e": "prisma migrate deploy && jest --config jest.e2e.config.js --runInBand",
+    "seed": "node dist/seed.js"
   },
   "dependencies": {
     "@app/types": "workspace:*",

@@ -1,17 +1,21 @@
-# Infra local de desenvolvimento: Postgres, Redis, MinIO (S3) e Mailpit (SMTP de teste).
+# Ambiente completo para uso e testes: banco, filas, storage, SMTP de teste, API e painel.
+#   docker compose up -d --build   → painel em http://localhost:3000
+# Para desenvolver com hot reload, suba só a infra:
+#   docker compose up -d postgres redis mailpit   e depois   pnpm dev
 services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: app
-      POSTGRES_PASSWORD: app
-      POSTGRES_DB: plataforma
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
     ports: ["5432:5432"]
-    volumes: [pgdata:/var/lib/postgresql/data]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U app -d plataforma"]
       interval: 5s
-      retries: 10
+      retries: 20
 
   redis:
     image: redis:7-alpine
@@ -19,8 +23,10 @@ services:
     ports: ["6379:6379"]
     volumes: [redisdata:/data]
 
+  # Storage S3 local, usado a partir do sprint 3 (importação). Suba com: docker compose --profile storage up -d
   minio:
-    image: minio/minio:latest
+    profiles: ["storage"]
+    image: quay.io/minio/minio:latest
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: minio
@@ -31,6 +37,33 @@ services:
   mailpit:
     image: axllent/mailpit:latest
     ports: ["1025:1025", "8025:8025"]
+
+  api:
+    build: { context: ., target: api }
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgresql://app:app@postgres:5432/plataforma
+      REDIS_URL: redis://redis:6379
+      API_PORT: "3001"
+      # Segredo só para testes locais. Em qualquer ambiente real, gere um novo.
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-segredo-somente-para-teste-local-troque-em-producao}
+      SIGNUP_ENABLED: "true"
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_SECURE: "false"
+      SMTP_FROM: "Plataforma Demo <marketing@demo.local>"
+      SEED_DEMO: "true"
+      SEED_PASSWORD: ${SEED_PASSWORD:-Teste-Plataforma-2026}
+    ports: ["3001:3001"]
+
+  web:
+    build: { context: ., target: web }
+    depends_on: [api]
+    environment:
+      API_URL: http://api:3001
+      COOKIE_SECURE: "false" # teste local por http; em produção, sirva por HTTPS e remova esta linha
+    ports: ["3000:3000"]
 
 volumes:
   pgdata:

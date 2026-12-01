@@ -24,13 +24,17 @@ docs/adr/     registros de decisões arquiteturais
 
 Próximos: `apps/wa-gateway` (canal QR opcional, isolado), `packages/ui`, `packages/sdk`.
 
-## Rodando localmente
+## Testar rapidamente
+
+`docker compose up -d --build` e abra http://localhost:3000. Usuários de teste e roteiro em [`COMO-TESTAR.md`](COMO-TESTAR.md).
+
+## Rodando localmente (desenvolvimento)
 
 Requisitos: Node 22+, pnpm 10+, Docker.
 
 ```bash
 cp .env.example .env          # ajuste os valores
-docker compose up -d          # Postgres, Redis, MinIO e Mailpit
+docker compose up -d postgres redis mailpit   # só a infraestrutura
 pnpm install
 pnpm --filter @app/api prisma:migrate
 pnpm dev

@@ -43,3 +43,12 @@ jobs:
       - name: Testes de integração (Postgres real, RLS, auth e RBAC)
         run: pnpm --filter @app/api test:e2e
       - run: pnpm build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build da imagem da API
+        run: docker build --target api -t plataforma-api .
+      - name: Build da imagem do painel
+        run: docker build --target web -t plataforma-web .
