@@ -1,0 +1,54 @@
+{
+  "app": { "name": "Plataforma Multicanal" },
+  "login": {
+    "title": "Entrar",
+    "subtitle": "Acesse o painel de e-mail marketing e automação.",
+    "email": "E-mail",
+    "password": "Senha",
+    "submit": "Entrar",
+    "submitting": "Entrando…",
+    "invalid": "E-mail ou senha inválidos.",
+    "tooMany": "Muitas tentativas. Aguarde um minuto e tente de novo.",
+    "error": "Não foi possível entrar agora. Tente novamente."
+  },
+  "nav": {
+    "dashboard": "Visão geral",
+    "contacts": "Contatos",
+    "campaigns": "Campanhas",
+    "automations": "Automações",
+    "whatsapp": "WhatsApp",
+    "users": "Usuários",
+    "settings": "Configurações",
+    "logout": "Sair",
+    "soon": "em breve"
+  },
+  "roles": { "admin": "Administrador", "gestor": "Gestor", "operador": "Operador", "leitor": "Leitor" },
+  "dashboard": {
+    "title": "Visão geral",
+    "subtitle": "Os indicadores aparecem aqui quando a primeira campanha for enviada.",
+    "sent": "Enviados",
+    "delivered": "Entregues",
+    "opened": "Abertos",
+    "clicked": "Clicados",
+    "bounces": "Bounces",
+    "conversations": "Conversas WhatsApp",
+    "onboardingTitle": "Primeiros passos",
+    "step1": "Configurar o provedor de envio (SMTP ou Amazon SES)",
+    "step2": "Verificar o domínio (SPF, DKIM e DMARC)",
+    "step3": "Importar contatos com origem do consentimento",
+    "step4": "Criar a primeira campanha"
+  },
+  "users": {
+    "title": "Usuários",
+    "subtitle": "Pessoas com acesso ao painel e o papel de cada uma.",
+    "name": "Nome",
+    "email": "E-mail",
+    "role": "Papel",
+    "status": "Situação",
+    "lastLogin": "Último acesso",
+    "never": "Nunca",
+    "active": "Ativo",
+    "disabled": "Desativado",
+    "forbidden": "Seu papel não permite ver a lista de usuários."
+  }
+}

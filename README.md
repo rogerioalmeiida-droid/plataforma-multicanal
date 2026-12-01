@@ -24,13 +24,17 @@ docs/adr/     registros de decisões arquiteturais
 
 Próximos: `apps/wa-gateway` (canal QR opcional, isolado), `packages/ui`, `packages/sdk`.
 
-## Rodando localmente
+## Testar rapidamente
+
+`docker compose up -d --build` e abra http://localhost:3000. Usuários de teste e roteiro em [`COMO-TESTAR.md`](COMO-TESTAR.md).
+
+## Rodando localmente (desenvolvimento)
 
 Requisitos: Node 22+, pnpm 10+, Docker.
 
 ```bash
 cp .env.example .env          # ajuste os valores
-docker compose up -d          # Postgres, Redis, MinIO e Mailpit
+docker compose up -d postgres redis mailpit   # só a infraestrutura
 pnpm install
 pnpm --filter @app/api prisma:migrate
 pnpm dev
@@ -40,6 +44,15 @@ Para desenvolvimento, aponte o SMTP para o Mailpit (`SMTP_HOST=localhost`, `SMTP
 e veja os e-mails em http://localhost:8025. Nada sai para a internet.
 
 `GET /health/smtp` verifica a conexão com o provedor SMTP configurado.
+
+## Painel web
+
+- `API_URL` (padrão `http://localhost:3001`): endereço da API usado pelo servidor do Next.js.
+- O login passa por `/api/auth/login` no próprio Next.js, que guarda os tokens em cookies **httpOnly**
+  (o JavaScript do navegador nunca vê os tokens). O middleware renova a sessão com o refresh token e manda
+  para `/login` quando ela acaba.
+- Textos em `apps/web/messages/pt-BR.json` (next-intl); para outro idioma, crie `messages/<locale>.json`.
+- Design system em `apps/web/components/ui` (Tailwind v4, tokens em `app/globals.css`).
 
 ## Autenticação e permissões
 
