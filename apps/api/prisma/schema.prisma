@@ -1,0 +1,101 @@
+// Modelo inicial (sprints 1–2). Ver docs/arquitetura.md, seção "Modelo de dados".
+// Todas as tabelas têm tenant_id; o isolamento é reforçado com Row-Level Security nas migrações.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  settings  Json     @default("{}")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  contacts         Contact[]
+  fieldDefinitions FieldDefinition[]
+  suppressions     Suppression[]
+
+  @@map("tenants")
+}
+
+model FieldDefinition {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  key        String
+  label      String
+  type       String
+  required   Boolean  @default(false)
+  options    Json?
+  mask       String?
+  validation Json?
+  position   Int      @default(0)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@unique([tenantId, key])
+  @@map("field_definitions")
+}
+
+model Contact {
+  id            String   @id @default(uuid()) @db.Uuid
+  tenantId      String   @map("tenant_id") @db.Uuid
+  email         String?
+  phoneE164     String?  @map("phone_e164")
+  firstName     String?  @map("first_name")
+  /// Campos dinâmicos validados contra field_definitions (índice GIN na migração).
+  attributes    Json     @default("{}")
+  emailStatus   String   @default("unverified") @map("email_status")
+  score         Int      @default(0)
+  createdSource String?  @map("created_source")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id])
+  consents Consent[]
+
+  @@unique([tenantId, email])
+  @@unique([tenantId, phoneE164])
+  @@map("contacts")
+}
+
+/// Histórico imutável: cada mudança de consentimento é uma nova linha.
+model Consent {
+  id          String    @id @default(uuid()) @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  contactId   String    @map("contact_id") @db.Uuid
+  channel     String
+  legalBasis  String    @map("legal_basis")
+  status      String
+  source      String
+  proof       Json
+  grantedAt   DateTime? @map("granted_at")
+  revokedAt   DateTime? @map("revoked_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  contact Contact @relation(fields: [contactId], references: [id])
+
+  @@index([tenantId, contactId, channel, createdAt])
+  @@map("consents")
+}
+
+/// Bloqueia qualquer envio futuro (descadastro, hard bounce, complaint, exclusão LGPD).
+model Suppression {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  channel   String
+  /// E-mail/telefone normalizado, ou hash SHA-256 após exclusão a pedido do titular.
+  value     String
+  reason    String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@unique([tenantId, channel, value])
+  @@map("suppressions")
+}
