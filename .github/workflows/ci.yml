@@ -8,6 +8,19 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://app:app@localhost:5432/plataforma_test
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -15,10 +28,18 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      # A aplicação conecta com um usuário comum: superusuário ignora o Row-Level Security.
+      - name: Criar usuário e banco da aplicação
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -c "CREATE ROLE app LOGIN PASSWORD 'app' NOSUPERUSER NOBYPASSRLS"
+          psql -h localhost -U postgres -c "CREATE DATABASE plataforma_test OWNER app"
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @app/api exec prisma validate
-        env:
-          DATABASE_URL: postgresql://app:app@localhost:5432/plataforma
+      - run: pnpm --filter @app/api exec prisma generate
       - run: pnpm typecheck
       - run: pnpm test
+      - name: Testes de integração (Postgres real, RLS, auth e RBAC)
+        run: pnpm --filter @app/api test:e2e
       - run: pnpm build

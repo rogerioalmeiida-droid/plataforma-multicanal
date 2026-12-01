@@ -41,6 +41,28 @@ e veja os e-mails em http://localhost:8025. Nada sai para a internet.
 
 `GET /health/smtp` verifica a conexão com o provedor SMTP configurado.
 
+## Autenticação e permissões
+
+| Rota | Quem | O que faz |
+| --- | --- | --- |
+| `POST /auth/signup` | público, só com `SIGNUP_ENABLED=true` | cria a empresa (tenant) e o primeiro administrador |
+| `POST /auth/login` | público | devolve access token (15 min) e refresh token (30 dias) |
+| `POST /auth/refresh` | público | troca o refresh token por um novo par (rotação) |
+| `POST /auth/logout` | público | revoga a sessão |
+| `GET /auth/me` | autenticado | dados do usuário e regras de permissão para o front |
+| `GET /users`, `POST /users`, `PATCH /users/:id` | admin (gestor só lista) | gestão de usuários, papéis e desativação |
+| `GET /audit-logs` | admin | trilha de auditoria da empresa |
+
+- Senhas com Argon2id (mínimo 12 caracteres); refresh tokens opacos guardados só como hash SHA-256.
+- Reutilizar um refresh token já trocado revoga a sessão inteira (detecção de vazamento).
+- Papéis: **admin** (tudo), **gestor** (marketing completo, envia e exporta), **operador** (cria e edita, não envia nem exporta),
+  **leitor** (somente leitura). Matriz em `apps/api/src/modules/identity/abilities.ts`.
+- Desativar um usuário ou trocar o papel vale na hora, sem esperar o token expirar.
+- Login limitado a 10 tentativas por minuto por IP.
+- Isolamento entre empresas com Row-Level Security no Postgres: sem tenant definido na transação,
+  o banco não devolve nem aceita linhas (`PrismaService.withTenant`).
+- `audit_logs` é append-only: UPDATE e DELETE são bloqueados por trigger.
+
 ## Provedor de envio
 
 - **Marketing em massa:** Amazon SES via SMTP na região São Paulo (`email-smtp.sa-east-1.amazonaws.com:587`).
@@ -64,5 +86,6 @@ o sistema nunca excede a cota do servidor; quando a janela enche, o envio é rea
 | --- | --- |
 | `pnpm dev` | API e web em modo desenvolvimento |
 | `pnpm test` | testes unitários |
+| `pnpm --filter @app/api test:e2e` | testes de integração contra o Postgres de `DATABASE_URL` (use um banco de teste) |
 | `pnpm typecheck` | checagem de tipos |
 | `pnpm build` | build de todos os pacotes |
