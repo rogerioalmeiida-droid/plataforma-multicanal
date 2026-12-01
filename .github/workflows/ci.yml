@@ -12,12 +12,11 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_USER: app
-          POSTGRES_PASSWORD: app
-          POSTGRES_DB: plataforma_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U app -d plataforma_test"
+          --health-cmd "pg_isready -U postgres"
           --health-interval 5s
           --health-retries 10
     env:
@@ -29,6 +28,13 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      # A aplicação conecta com um usuário comum: superusuário ignora o Row-Level Security.
+      - name: Criar usuário e banco da aplicação
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -c "CREATE ROLE app LOGIN PASSWORD 'app' NOSUPERUSER NOBYPASSRLS"
+          psql -h localhost -U postgres -c "CREATE DATABASE plataforma_test OWNER app"
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @app/api exec prisma validate
       - run: pnpm --filter @app/api exec prisma generate
