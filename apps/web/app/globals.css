@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+/* Tokens do design system: cores e raio em um só lugar. */
+@theme {
+  --color-brand-50: #eef4ff;
+  --color-brand-100: #d9e6ff;
+  --color-brand-500: #2f6bff;
+  --color-brand-600: #1f55e0;
+  --color-brand-700: #1844b3;
+  --radius-card: 0.75rem;
+}
+
+html, body { height: 100%; }
+body { @apply bg-slate-50 text-slate-900 antialiased; }
